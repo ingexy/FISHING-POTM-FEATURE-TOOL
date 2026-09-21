@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -58,7 +58,7 @@
             color: #555;
         }
 
-        input, select {
+        input, select, textarea {
             width: 100%;
             padding: 12px;
             border: 2px solid #e1e5e9;
@@ -66,9 +66,15 @@
             font-size: 16px;
             transition: all 0.3s ease;
             background: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
-        input:focus, select:focus {
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: #667eea;
             box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
@@ -139,6 +145,17 @@
             min-height: 100px;
         }
 
+        .personal-comment-group {
+            margin-bottom: 12px;
+        }
+
+        .personal-comment-group label {
+            font-size: 13px;
+            color: #777;
+            font-weight: 500;
+            margin-bottom: 6px;
+        }
+
         .notification {
             position: fixed;
             top: 20px;
@@ -179,8 +196,8 @@
 
         <div class="controls">
             <div class="control-group">
-                <label for="memberName">Naam:</label>
-                <input type="text" id="memberName" placeholder="Voer naam in..." value="">
+                <label for="memberName">Name:</label>
+                <input type="text" id="memberName" placeholder="Enter name..." value="">
             </div>
             <div class="control-group">
                 <label for="membershipStatus">Membership Status:</label>
@@ -197,47 +214,45 @@
             </div>
         </div>
 
+        <!-- FISHING FEATURE SCRIPT -->
         <div class="script-section">
             <div class="script-header">
                 <div class="script-title">FISHING FEATURE SCRIPT</div>
-                <button class="copy-btn" onclick="copyScript('fishing-feature')">Kopieer</button>
+                <button class="copy-btn" onclick="copyScript('fishing-feature')">Copy</button>
             </div>
             <div class="script-content" id="fishing-feature"></div>
         </div>
 
+        <!-- FEATURE COMMENT -->
         <div class="script-section">
             <div class="script-header">
                 <div class="script-title">FEATURE COMMENT</div>
-                <button class="copy-btn" onclick="copyScript('feature-comment')">Kopieer</button>
+                <button class="copy-btn" onclick="copyFeatureComment()">Copy</button>
+            </div>
+            <div class="personal-comment-group">
+                <label for="personalComment">Personal Comment:</label>
+                <textarea id="personalComment" placeholder="Write your personal comment here..." oninput="updateFeatureComment()"></textarea>
             </div>
             <div class="script-content" id="feature-comment"></div>
         </div>
 
+        <!-- ORIGINAL PHOTO COMMENT -->
         <div class="script-section">
             <div class="script-header">
                 <div class="script-title">ORIGINAL PHOTO COMMENT</div>
-                <button class="copy-btn" onclick="copyScript('special-feature-comment')">Kopieer</button>
+                <button class="copy-btn" onclick="copyScript('original-photo-comment')">Copy</button>
             </div>
-            <div class="script-content" id="special-feature-comment"></div>
-        </div>
-
-        <div class="script-section">
-            <div class="script-header">
-                <div class="script-title">EXTRA COMMENT</div>
-                <button class="copy-btn" onclick="copyScript('extra-comment')">Kopieer</button>
-            </div>
-            <div class="script-content" id="extra-comment"></div>
+            <div class="script-content" id="original-photo-comment"></div>
         </div>
 
     </div>
 
     <div id="notification" class="notification">
-        Tekst gekopieerd naar klembord!
+        Text copied to clipboard!
     </div>
 
     <script>
-        const scripts = {
-            'fishing-feature': `#snap_fishing_specialfeature
+        const fishingFeatureTemplate = `#snap_fishing_specialfeature
 .
 Featured Snap {membershipStatus}: @{name}
 ✨ C O N G R A T U L A T I O N S ✨
@@ -262,36 +277,50 @@ For your membership questions and level validations
 #snap_fishing_{name}
 #snap_featured_{name}
 .
-.`,
+.`;
 
-            'feature-comment': `@{name} Congratulations! 🎉 Brilliant Work! Your photography has been highlighted as Photo of the Month on Snap Fishing. Keep tagging your wonderful pictures with #snap_fishing`,
+        function getFeatureCommentText() {
+            const name = document.getElementById('memberName').value || 'name';
+            const personal = document.getElementById('personalComment').value.trim();
+            return `✨✨ CONGRATULATIONS @${name} ✨✨\n✨✨    On Being our Photo of the Month Winner.   ✨✨\n\n${personal}`;
+        }
 
-            'special-feature-comment': `@{name} Congratulations! 💫
-Congratulations on your special feature "Photo of the Month"! 🎉
-Brilliant Work!`,
-
-            'extra-comment': `@{name} Congratulations! 💫
-This feature is worth 1 point towards your membership!
-Brilliant Work!`
-        };
+        function getOriginalPhotoCommentText() {
+            const name = document.getElementById('memberName').value || 'name';
+            return `✨✨ CONGRATULATIONS @${name} ✨✨\n✨✨    On Being our Photo of the Month Winner`;
+        }
 
         function updateScripts() {
             const name = document.getElementById('memberName').value || 'name';
             const membershipStatus = document.getElementById('membershipStatus').value;
 
-            Object.keys(scripts).forEach(scriptKey => {
-                const element = document.getElementById(scriptKey);
-                let content = scripts[scriptKey];
-                content = content.replace(/{name}/g, name);
-                content = content.replace(/{membershipStatus}/g, membershipStatus);
-                element.textContent = content;
-            });
+            // Fishing feature script
+            let content = fishingFeatureTemplate
+                .replace(/{name}/g, name)
+                .replace(/{membershipStatus}/g, membershipStatus);
+            document.getElementById('fishing-feature').textContent = content;
+
+            // Feature comment
+            document.getElementById('feature-comment').textContent = getFeatureCommentText();
+
+            // Original photo comment
+            document.getElementById('original-photo-comment').textContent = getOriginalPhotoCommentText();
+        }
+
+        function updateFeatureComment() {
+            document.getElementById('feature-comment').textContent = getFeatureCommentText();
         }
 
         function copyScript(scriptId) {
-            const element = document.getElementById(scriptId);
-            const text = element.textContent;
+            const text = document.getElementById(scriptId).textContent;
+            copyToClipboard(text);
+        }
 
+        function copyFeatureComment() {
+            copyToClipboard(getFeatureCommentText());
+        }
+
+        function copyToClipboard(text) {
             navigator.clipboard.writeText(text).then(() => {
                 showNotification();
             }).catch(() => {
